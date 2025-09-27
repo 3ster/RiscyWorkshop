@@ -247,11 +247,45 @@ constexpr uint8_t bytecode1[] =
 };
 */
 
+// constexpr uint8_t bytecode1[] = {
+//     OR(REG(4), REG(0), REG(1)),
+//     XOR(REG(5), REG(2), REG(3)),
+//     ADD(REG(6), REG(4), REG(5)),
+//     RET(REG(6)),
+// };
 constexpr uint8_t bytecode1[] = {
-    OR(REG(4), REG(0), REG(1)),
-    XOR(REG(5), REG(2), REG(3)),
-    ADD(REG(6), REG(4), REG(5)),
-    RET(REG(6)),
+    // REG255 = -1
+    MOVIMM(REG(255), -1),
+    // REG254 = 0
+    MOVIMM(REG(254), 0),
+    // REG253 = i
+    MOVIMM(REG(253), 0),
+    ADD(REG(253), REG(0), REG(254)),
+    // REG252 = a = 0
+    // REG251 = b = 1
+    MOVIMM(REG(252), 0),
+    MOVIMM(REG(251), 1),
+    // loop:
+    LABEL_PLACEHOLDER(0),
+    // i==0?
+    CMP(REG(249), REG(253), REG(254)),
+    JCC(REG(249), 1),
+    // c = a + b
+    MOVIMM(REG(250), 0),
+    ADD(REG(250), REG(251), REG(252)),
+    // a = b
+    MOVIMM(REG(251), 0),
+    ADD(REG(251), REG(251), REG(252)),
+    // b = c
+    MOVIMM(REG(252), 0),
+    ADD(REG(252), REG(252), REG(250)),
+    // --i
+    ADD(REG(253), REG(253), REG(255)),
+    // unconditional jump to loop:
+    JCC(REG(255), 0),
+    // loop end
+    LABEL_PLACEHOLDER(1),
+    RET(REG(252))
 };
 
 constexpr static VMLabels labels1 = VMLabels(bytecode1);

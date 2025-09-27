@@ -39,7 +39,13 @@ def main():
     print(ext)
 
     obj = f"{file}.o"
+    elf = f"{file}.elf"
+    _map = f"{file}.map"
+    pre_bin = f"{file}.pre.bin"
     cmd("clang-20", "-target", "riscv64", "-march=rv64im", "-mcmodel=medany", "-Os", "-c", c_file, "-o", obj)
+    cmd("ld.lld-20", "-o", elf, "--oformat=elf", "-emit-relocs", "-T", "../riscvm/lib/linker.ld", f"--Map={_map}", obj)
+    cmd("llvm-objcopy-20", "-O", "binary", elf, pre_bin)
+
     # TODO: implement the rest of the build pipeline
 
 if __name__ == "__main__":
